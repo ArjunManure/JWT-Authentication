@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auth Example</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <script>
+      async function signup() {
+        try {
+          const res = await axios.post("/signUp", {
+            username: document.getElementById("signupUsername").value,
+            password: document.getElementById("signupPassword").value,
+          });
+          alert(res.data.msg);
+        } catch (error) {
+          console.error(error);
+          alert("Signup failed");
+        }
+      }
+
+      async function signin() {
+        try {
+          const res = await axios.post("/signin", {
+            username: document.getElementById("signinUsername").value,
+            password: document.getElementById("signinPassword").value,
+          });
+
+          localStorage.setItem("token", res.data.token); // store token
+          alert("Signed in successfully");
+          getUser(); // fetch user info
+        } catch (error) {
+          console.error(error);
+          alert("Sign-in failed");
+        }
+      }
+
+      async function getUser() {
+        const token = localStorage.getItem("token");
+        if (!token) {
+          document.getElementById("information").innerText =
+            "No user logged in";
+          return;
+        }
+
+        try {
+          const res = await axios.get("/me", {
+            headers: {
+              Authorization: `Bearer ${token}`, // send token correctly
+            },
+          });
+          document.getElementById("information").innerText =
+            "Username: " + res.data.username;
+        } catch (error) {
+          console.error(error);
+          document.getElementById("information").innerText =
+            "Invalid or expired token";
+        }
+      }
+
+      function logout() {
+        localStorage.removeItem("token"); // remove only token
+        document.getElementById("information").innerText = "";
+        alert("Logged out");
+      }
+    </script>
+  </head>
+  <body>
+    <div>
+      <h3>Sign Up</h3>
+      <input type="text" id="signupUsername" placeholder="Username" />
+      <input type="password" id="signupPassword" placeholder="Password" />
+      <button onclick="signup()">Submit</button>
+    </div>
+
+    <div>
+      <h3>Sign In</h3>
+      <input type="text" id="signinUsername" placeholder="Username" />
+      <input type="password" id="signinPassword" placeholder="Password" />
+      <button onclick="signin()">Submit</button>
+    </div>
+
+    <div>
+      <h3>User Details</h3>
+      <div id="information"></div>
+    </div>
+
+    <button onclick="logout()">Logout</button>
+  </body>
+</html>
